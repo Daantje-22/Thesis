@@ -1,1 +1,4 @@
 # Thesis
+Hello reader, this is the script of the analysis I did in R. 
+This is for research transparency. 
+If you have any questions please contact me. 
