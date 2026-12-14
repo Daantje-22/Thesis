@@ -1,0 +1,98 @@
+---
+title: "Frame analysis"
+author: "Danique Otten"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(magrittr)
+library(dplyr)
+library(fastmatch)
+library(gdata)
+library(ggplot2)
+library(gtools)
+library(reshape2)
+library(rmarkdown)
+library(stats)
+library(stringr)
+library(tidyr)
+library(readxl)
+library(tidycomm)
+```
+
+# Data import
+
+```{r}
+Danique <- read_excel("/Users/eleonoraroncaglia/Downloads/cohen kappa versie 2.xlsx")
+general.frames <- Danique %>%
+  select(`Coded article #`, `General frames`, `Second coder general frames`) %>%
+  mutate(`General frames` = replace(`General frames`, `General frames`=="niet aanwezig", NA)) %>%
+  mutate(`Second coder general frames` = replace(`Second coder general frames`, `Second coder general frames`=="niet aanwezig", NA))
+
+own.frames <- Danique %>%
+  select(`Coded article #`, `Own frames`, `second coder own frames`) %>%
+  mutate(`Own frames` = replace(`Own frames`, `Own frames`=="niet aanwezig", NA)) %>%
+  mutate(`second coder own frames` = replace(`second coder own frames`, `second coder own frames`=="niet aanwezig", NA))
+```
+
+# Descriptive stats
+
+```{r per year}
+Danique_per_year <- read_excel("/Users/eleonoraroncaglia/Downloads/Statistiek schema.xlsx") %>%
+  drop_na(`Coded article #`) 
+Danique_per_year$Year <- format(as.Date(Danique_per_year$Date, format="%Y-%m-%d"), "%Y")
+
+describe(Danique_per_year[c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")])
+describe(Danique_per_year[Danique_per_year$Year == 2021, c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")])
+describe(Danique_per_year[Danique_per_year$Year == 2023, c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")])
+describe(Danique_per_year[Danique_per_year$Year == 2025, c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")])
+print("Total")
+apply(X = Danique_per_year[c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")], MARGIN = 2, FUN = sum)
+print("2021")
+apply(X = Danique_per_year[Danique_per_year$Year == 2021, c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")], MARGIN = 2, FUN = sum)
+print("2023")
+apply(X = Danique_per_year[Danique_per_year$Year == 2023, c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")], MARGIN = 2, FUN = sum)
+print("2025")
+apply(X = Danique_per_year[Danique_per_year$Year == 2025, c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+                            "GF Attr. of Responsibility", "OF A", "OF B", "OF C", "OF D", "OF E")], MARGIN = 2, FUN = sum)
+
+```
+
+# Correlations
+## General frames v score
+
+```{r general frames v score}
+library(corrplot)
+for (gf in c("GF Conflict", "GF Economic", "GF Human Interest", "GF Moral",
+             "GF Attr. of Responsibility")) {
+  gf_0 <- Danique_per_year[["D score"]][which(Danique_per_year[[gf]] == 0)]
+  gf_1 <- Danique_per_year[["D score"]][which(Danique_per_year[[gf]] == 1)]
+  print(gf)
+  print(paste("Count: ", length(gf_0), ", mean: ", mean(gf_0), ", IQR: ", IQR(gf_0)))
+  print(paste("Count: ", length(gf_1), ", mean: ", mean(gf_1), ", IQR: ", IQR(gf_1)))
+  print(wilcox.test(gf_0, gf_1))
+}
+
+```
+
+## Oen frames v score
+
+```{r own frames v score}
+for (of in c("OF A", "OF B", "OF C", "OF E")) {
+  of_0 <- Danique_per_year[["D score"]][which(Danique_per_year[[of]] == 0)]
+  of_1 <- Danique_per_year[["D score"]][which(Danique_per_year[[of]] == 1)]
+  print(of)
+  print(paste("Count: ", length(of_0), ", mean: ", mean(of_0), ", IQR: ", IQR(of_0)))
+  print(paste("Count: ", length(of_1), ", mean: ", mean(of_1), ", IQR: ", IQR(of_1)))
+  print(wilcox.test(of_0, of_1))
+}
+```
