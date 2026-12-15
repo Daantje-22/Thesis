@@ -25,7 +25,7 @@ library(tidycomm)
 # Data import
 
 ```{r}
-Danique <- read_excel("/Users/eleonoraroncaglia/Downloads/cohen kappa versie 2.xlsx")
+Danique <- read_excel("/Users/daniqueotten/Downloads/cohen kappa versie 2.xlsx")
 general.frames <- Danique %>%
   select(`Coded article #`, `General frames`, `Second coder general frames`) %>%
   mutate(`General frames` = replace(`General frames`, `General frames`=="niet aanwezig", NA)) %>%
@@ -40,7 +40,7 @@ own.frames <- Danique %>%
 # Descriptive stats
 
 ```{r per year}
-Danique_per_year <- read_excel("/Users/eleonoraroncaglia/Downloads/Statistiek schema.xlsx") %>%
+Danique_per_year <- read_excel("/Users/daniqueotten/Downloads/Statistiek schema.xlsx") %>%
   drop_na(`Coded article #`) 
 Danique_per_year$Year <- format(as.Date(Danique_per_year$Date, format="%Y-%m-%d"), "%Y")
 
